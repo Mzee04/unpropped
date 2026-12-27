@@ -73,6 +73,9 @@ ConstructEd 2026 permits AI assistants and encourages disclosure. This prototype
 
 ## Links
 
+- Live app: https://unpropped.vercel.app
+- Source code: https://github.com/Mzee04/unpropped
+
 - ACT report: https://www.act.org/content/dam/act/unsecured/documents/r2514-high-school-grade-inflation-and-academically-discrepant-college-readiness-indicators-2026-07.pdf
 - Bastani et al.: https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/
 - Related work: https://github.com/CharlesPandian/ai_cognitive_debt

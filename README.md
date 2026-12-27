@@ -1,5 +1,8 @@
 # Unpropped
 
+- **Live app:** https://unpropped.vercel.app
+- **Source code:** https://github.com/Mzee04/unpropped
+
 Unpropped is a static browser instrument for ConstructEd 2026. It measures **assisted versus unassisted grade discrepancy** and prints a **stepwise support ledger** showing what a 100 was standing on.
 
 It is not a tutor, not a hint-loan app, and not a misconception classifier.
