@@ -37,7 +37,7 @@ export function Results({
               showControl ? 'border-ink bg-ink text-sheet' : 'border-rule bg-sheet'
             }`}
           >
-            {showControl ? 'Showing control student' : 'Inspect control student'}
+            {showControl ? 'Back to this run' : 'Show control student'}
           </button>
           {onReset && (
             <button type="button" onClick={onReset} className="border border-rule bg-sheet px-3 py-1.5 text-sm">
@@ -54,28 +54,54 @@ export function Results({
           <p className="text-sm text-muted">
             {formatCount(shown.assistedCorrect, shown.assistedTotal)} with all three supports on
           </p>
+          <p className="mt-2 text-xs text-muted">
+            Wilson 95% interval{' '}
+            <span className="font-mono">
+              {formatPct(shown.assistedWilson.low, 0)} to {formatPct(shown.assistedWilson.high, 0)}
+            </span>
+            . The baseline is one item, so 1/1 spans about 21% to 100%.
+          </p>
         </article>
         <article className="border border-rule bg-sheet p-4">
           <p className="font-mono text-[11px] uppercase tracking-wider text-muted">Unassisted</p>
           <p className="mt-2 font-mono text-4xl">
             {formatCount(shown.unassistedCorrect, shown.unassistedTotal)}
           </p>
-          <p className="text-sm text-muted">{formatPct(shown.unassistedAccuracy)} across six matched items</p>
+          <p className="text-sm text-muted">
+            {formatPct(shown.unassistedAccuracy)} across six items authored to match in skill and step count
+          </p>
+          <p className="mt-2 text-xs text-muted">
+            Wilson 95% interval{' '}
+            <span className="font-mono">
+              {formatPct(shown.wilson.low, 0)} to {formatPct(shown.wilson.high, 0)}
+            </span>
+            . Six items is a small sample, so the interval is wide on purpose.
+          </p>
         </article>
         <article className="border border-ink bg-chip p-4">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-muted">Gap</p>
+          <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
+            Protocol-level performance gap
+          </p>
           <p className="mt-2 font-mono text-4xl">{formatGap(shown.gap)}</p>
-          <p className="text-sm text-muted">Assisted rate minus unassisted rate</p>
+          <p className="text-sm text-muted">
+            Assisted rate minus unassisted rate for this protocol. With one assisted item, read it
+            together with both Wilson intervals.
+          </p>
         </article>
       </div>
 
       <p className="border border-rule bg-sheet px-4 py-3 text-sm">
-        Concept-level uncertainty for all six unassisted items: Wilson 95% interval{' '}
+        Uncertainty: assisted {formatCount(shown.assistedCorrect, shown.assistedTotal)} has Wilson 95%
+        interval{' '}
+        <span className="font-mono">
+          {formatPct(shown.assistedWilson.low, 0)} to {formatPct(shown.assistedWilson.high, 0)}
+        </span>
+        ; unassisted {formatCount(shown.unassistedCorrect, shown.unassistedTotal)} has Wilson 95%
+        interval{' '}
         <span className="font-mono">
           {formatPct(shown.wilson.low, 0)} to {formatPct(shown.wilson.high, 0)}
         </span>
-        . Six items is a small sample, so the interval is wide on purpose. This line covers the
-        whole concept, not a single stage.
+        . The gap is a protocol-level performance gap, not a precise estimate of one learner's ability.
       </p>
 
       <article className="border border-rule bg-sheet p-4">
@@ -145,9 +171,9 @@ export function Results({
 
       {showControl && (
         <p className="border border-good/40 bg-sheet px-4 py-3 text-sm">
-          Control Student (Understands) scores 100% assisted and 6/6 unassisted on the same
-          protocol. The instrument does not open a gap when the answers stay correct after supports
-          come off.
+          Control Student (Understands): shows that an unpropped learner who understands scores 6/6
+          with a 0 pp gap on the same protocol. Its answers are authored as correct, so this is a
+          check of the scoring and ledger, not evidence from a real learner.
         </p>
       )}
     </section>

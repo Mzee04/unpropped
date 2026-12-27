@@ -14,7 +14,10 @@ export function SimulationTab() {
         <h2 className="font-serif text-3xl">1,000-student protocol simulation</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">
           Deterministic browser-side simulation with a seeded PRNG. Four labeled archetypes, 250
-          students each. This is an instrument check, not classroom evidence.
+          students each. The archetype percentages below are authored assumptions, and the
+          simulation draws random outcomes from them. It never runs the app's questions, parser, or
+          scoring, so this is an assumption-driven instrument check, not empirical validation of
+          real learners.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <p className="font-mono text-sm">Seed {result.seed}</p>
@@ -77,7 +80,9 @@ export function SimulationTab() {
         <article className="border border-rule bg-sheet p-4">
           <h3 className="font-serif text-xl">Assisted vs unassisted gaps</h3>
           <p className="mt-1 text-sm text-muted">
-            Each cluster is a gap bin. Bar height is the number of simulated students in that bin.
+            Each cluster is a gap bin, from -100 pp to +100 pp. Bar height is the number of
+            simulated students in that bin. All {result.studentCount.toLocaleString('en-US')} simulated
+            students are counted, including gaps below -20 pp.
           </p>
           <GapChart bins={result.gapBins} />
         </article>
@@ -91,11 +96,21 @@ export function SimulationTab() {
       </section>
 
       <section className="border border-rule bg-sheet p-4">
-        <h3 className="font-serif text-xl">False-gap rate on Understands</h3>
-        <p className="mt-2 font-mono text-3xl">{formatPct(result.understandsFalseGapRate, 1)}</p>
-        <p className="mt-2 text-sm text-muted">
-          Share of Understands students whose assisted-unassisted gap is at least 25 percentage
-          points. A well-behaved control group should rarely open a large gap.
+        <h3 className="font-serif text-xl">False-gap rates for students who know the material</h3>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="border border-rule bg-paper p-3">
+            <p className="text-sm text-muted">Understands</p>
+            <p className="mt-1 font-mono text-3xl">{formatPct(result.understandsFalseGapRate, 1)}</p>
+          </div>
+          <div className="border border-rule bg-paper p-3">
+            <p className="text-sm text-muted">Careless Slips</p>
+            <p className="mt-1 font-mono text-3xl">{formatPct(result.slipsFalseGapRate, 1)}</p>
+          </div>
+        </div>
+        <p className="mt-3 text-sm text-muted">
+          Share of simulated students in each archetype whose assisted-unassisted gap is at least 25
+          percentage points. Both archetypes are written as knowing the concept, so both rates are
+          shown. With one assisted item, a single slip on that item can open a large gap.
         </p>
       </section>
 
@@ -103,7 +118,10 @@ export function SimulationTab() {
         <h3 className="font-serif text-xl">Honest limits</h3>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6">
           <li>These 18 unassisted items, plus 3 assisted baselines, are not the ACT.</li>
-          <li>Simulated students are not real classroom learners.</li>
+          <li>
+            Simulated students are not real classroom learners. Archetype percentages are authored
+            assumptions for an assumption-driven instrument check, not empirical validation.
+          </li>
           <li>Fixed removal order yields observed drops, not independent causal attribution.</li>
           <li>Unpropped measures support-dependent score discrepancy, not full college readiness.</li>
         </ul>

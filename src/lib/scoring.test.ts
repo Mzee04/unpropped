@@ -14,6 +14,16 @@ describe('gap math and uncertainty', () => {
     expect(interval.high).toBeLessThan(0.72)
   })
 
+  it('computes a wide Wilson 95% interval for a 1/1 assisted baseline', () => {
+    const interval = wilsonInterval(1, 1)
+    expect(interval.low).toBeGreaterThan(0.2)
+    expect(interval.low).toBeLessThan(0.22)
+    expect(interval.high).toBeCloseTo(1, 9)
+    const result = demoResult()
+    expect(result.assistedWilson.n).toBe(1)
+    expect(result.assistedWilson.successes).toBe(1)
+  })
+
   it('covers the whole concept rather than a single stage', () => {
     const result = demoResult()
     expect(result.unassistedTotal).toBe(6)

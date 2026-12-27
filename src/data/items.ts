@@ -215,11 +215,13 @@ export const ITEMS: Item[] = [
     c: 20,
     choices: ['15', '5', '25', '8'],
   }),
-  linearItem({ id: 'ln-s1a', stage: 'stage1', a: 4, b: 7, c: 27 }),
+  // Answers are 5, 3, 6, 4, 8, 9, 7: no number repeats, so typing one number
+  // every time cannot score more than 1/6 unassisted.
+  linearItem({ id: 'ln-s1a', stage: 'stage1', a: 4, b: 7, c: 19 }),
   linearItem({ id: 'ln-s1b', stage: 'stage1', a: 2, b: 9, c: 21 }),
-  linearItem({ id: 'ln-s2a', stage: 'stage2', a: 5, b: 3, c: 28 }),
-  linearItem({ id: 'ln-s2b', stage: 'stage2', a: 3, b: 8, c: 26 }),
-  linearItem({ id: 'ln-s3a', stage: 'stage3', a: 4, b: 6, c: 30 }),
+  linearItem({ id: 'ln-s2a', stage: 'stage2', a: 5, b: 3, c: 23 }),
+  linearItem({ id: 'ln-s2b', stage: 'stage2', a: 3, b: 8, c: 32 }),
+  linearItem({ id: 'ln-s3a', stage: 'stage3', a: 4, b: 6, c: 42 }),
   linearItem({ id: 'ln-s3b', stage: 'stage3', a: 2, b: 11, c: 25 }),
 
   percentItem({

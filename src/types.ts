@@ -85,7 +85,10 @@ export type SessionResult = {
   assistedAccuracy: number
   unassistedAccuracy: number
   gap: number
+  /** Wilson 95% interval over the six unassisted items. */
   wilson: WilsonInterval
+  /** Wilson 95% interval over the assisted baseline (1 item, so very wide). */
+  assistedWilson: WilsonInterval
   stages: StageScore[]
   ledger: LedgerRow[]
   attempts: Attempt[]

@@ -16,7 +16,7 @@ const DEMO_RAW: Record<string, string> = {
 
 export function demoAttempts(): Attempt[] {
   return itemsForConcept(REPLAY_CONCEPT).map((item) =>
-    gradeAttempt(item.id, DEMO_RAW[item.id] ?? '', item.correctMethod),
+    gradeAttempt(item.id, DEMO_RAW[item.id] ?? '', ''),
   )
 }
 
@@ -34,7 +34,6 @@ export type ReplayBeat =
   | { kind: 'remove' }
   | { kind: 'stage'; stage: 'stage1' | 'stage2' | 'stage3'; itemIndex: 0 | 1 }
   | { kind: 'ledger' }
-  | { kind: 'control' }
 
 export const REPLAY_BEATS: ReplayBeat[] = [
   { kind: 'intro' },
@@ -47,7 +46,7 @@ export const REPLAY_BEATS: ReplayBeat[] = [
   { kind: 'stage', stage: 'stage3', itemIndex: 0 },
   { kind: 'stage', stage: 'stage3', itemIndex: 1 },
   { kind: 'ledger' },
-  { kind: 'control' },
 ]
 
-export const REPLAY_BEAT_MS = 1800
+/** Milliseconds each beat stays on screen. Slow enough to read on a phone. */
+export const REPLAY_BEAT_MS = 3000

@@ -46,11 +46,11 @@ describe('authored item bank', () => {
   it('verifies every linear equation answer', () => {
     const expected = [
       ['ln-assisted', 3, 5, 20, 5],
-      ['ln-s1a', 4, 7, 27, 5],
+      ['ln-s1a', 4, 7, 19, 3],
       ['ln-s1b', 2, 9, 21, 6],
-      ['ln-s2a', 5, 3, 28, 5],
-      ['ln-s2b', 3, 8, 26, 6],
-      ['ln-s3a', 4, 6, 30, 6],
+      ['ln-s2a', 5, 3, 23, 4],
+      ['ln-s2b', 3, 8, 32, 8],
+      ['ln-s3a', 4, 6, 42, 9],
       ['ln-s3b', 2, 11, 25, 7],
     ] as const
 
@@ -77,6 +77,16 @@ describe('authored item bank', () => {
       const item = ITEMS.find((entry) => entry.id === id)
       expect(percentIncrease(original, percent)).toBe(next)
       expect(item?.answer.value).toBe(next)
+    }
+  })
+
+  it('gives every linear equation item a distinct answer so one repeated guess scores at most once', () => {
+    const answers = itemsForConcept('linear').map((item) => item.answer.value)
+    expect(new Set(answers).size).toBe(answers.length)
+    const unassisted = itemsForConcept('linear').filter((item) => item.stage !== 'assisted')
+    for (const guess of ['6', '5', '3', '4']) {
+      const hits = unassisted.filter((item) => gradeItem(item, guess)).length
+      expect(hits, `typing ${guess} every time`).toBeLessThanOrEqual(1)
     }
   })
 

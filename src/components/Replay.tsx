@@ -4,27 +4,45 @@ import { controlResult, demoAttempts, demoResult, REPLAY_BEAT_MS, REPLAY_BEATS, 
 import { ItemCard } from './ItemCard'
 import { Results } from './Results'
 
-export function Replay() {
+type ReplayProps = {
+  /** Incremented by "Fire it for me" so every click restarts the replay from beat 0. */
+  restartToken?: number
+}
+
+export function Replay({ restartToken = 0 }: ReplayProps) {
   const items = useMemo(() => itemsForConcept(REPLAY_CONCEPT), [])
   const attempts = useMemo(() => demoAttempts(), [])
   const result = useMemo(() => demoResult(), [])
   const control = useMemo(() => controlResult(REPLAY_CONCEPT), [])
   const [beatIndex, setBeatIndex] = useState(0)
-  const [playing, setPlaying] = useState(true)
-  const [controlOverride, setControlOverride] = useState<boolean | null>(null)
+  // Starts paused on the opening screen; the visitor presses Play.
+  const [playing, setPlaying] = useState(false)
+  const [showControl, setShowControl] = useState(false)
+  const [seenToken, setSeenToken] = useState(restartToken)
+
+  if (restartToken !== seenToken) {
+    setSeenToken(restartToken)
+    setBeatIndex(0)
+    setPlaying(false)
+    setShowControl(false)
+  }
 
   const beat = REPLAY_BEATS[beatIndex]
   const atEnd = beatIndex >= REPLAY_BEATS.length - 1
-  const showControl = controlOverride ?? beat.kind === 'control'
 
   useEffect(() => {
     if (!playing || atEnd) return
     const timer = window.setTimeout(() => {
-      setControlOverride(null)
       setBeatIndex((index) => Math.min(index + 1, REPLAY_BEATS.length - 1))
     }, REPLAY_BEAT_MS)
     return () => window.clearTimeout(timer)
   }, [playing, atEnd, beatIndex])
+
+  function restart() {
+    setBeatIndex(0)
+    setPlaying(false)
+    setShowControl(false)
+  }
 
   const currentItem = (() => {
     if (beat.kind === 'assisted') return items[0]
@@ -40,10 +58,11 @@ export function Replay() {
     : undefined
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-rule bg-sheet p-3">
-        <p className="text-sm">
-          Seeded replay · Fractions · assisted 100, then supports come off in fixed order.
+    <div className="space-y-2 sm:space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border border-rule bg-sheet p-2 sm:gap-3 sm:p-3">
+        <p className="hidden text-sm sm:block">
+          Seeded replay · Fractions · assisted 100, then supports come off in fixed order. It ends on
+          the 100% vs 2/6 ledger.
         </p>
         <div className="flex flex-wrap gap-2">
           <button
@@ -51,8 +70,8 @@ export function Replay() {
             onClick={() => {
               if (atEnd) {
                 setBeatIndex(0)
+                setShowControl(false)
                 setPlaying(true)
-                setControlOverride(null)
                 return
               }
               setPlaying((value) => !value)
@@ -65,10 +84,11 @@ export function Replay() {
             type="button"
             onClick={() => {
               setPlaying(false)
-              setControlOverride(null)
+              setShowControl(false)
               setBeatIndex((index) => Math.max(0, index - 1))
             }}
-            className="border border-rule bg-paper px-3 py-1.5 text-sm"
+            disabled={beatIndex === 0}
+            className="border border-rule bg-paper px-3 py-1.5 text-sm disabled:opacity-50"
           >
             Step back
           </button>
@@ -76,20 +96,17 @@ export function Replay() {
             type="button"
             onClick={() => {
               setPlaying(false)
-              setControlOverride(null)
+              setShowControl(false)
               setBeatIndex((index) => Math.min(REPLAY_BEATS.length - 1, index + 1))
             }}
-            className="border border-rule bg-paper px-3 py-1.5 text-sm"
+            disabled={atEnd}
+            className="border border-rule bg-paper px-3 py-1.5 text-sm disabled:opacity-50"
           >
             Step forward
           </button>
           <button
             type="button"
-            onClick={() => {
-              setBeatIndex(0)
-              setPlaying(true)
-              setControlOverride(null)
-            }}
+            onClick={restart}
             className="border border-rule bg-paper px-3 py-1.5 text-sm"
           >
             Restart
@@ -99,25 +116,28 @@ export function Replay() {
 
       <p className="font-mono text-xs text-muted">
         Beat {beatIndex + 1} of {REPLAY_BEATS.length}
+        {beatIndex === 0 && !playing ? ' · press Play to start' : ''}
+        {atEnd ? ' · stopped on the ledger' : ''}
       </p>
 
       {beat.kind === 'intro' && (
-        <section className="border border-rule bg-sheet p-6">
-          <h2 className="font-serif text-3xl">A homework item already marked 100</h2>
+        <section className="border border-rule bg-sheet p-4 sm:p-6">
+          <h2 className="font-serif text-2xl sm:text-3xl">A homework item already marked 100</h2>
           <p className="mt-3 max-w-2xl text-sm leading-6">
             This replay follows one assisted Fractions item with answer choices, a worked example,
-            and a formula card on screen. Then it takes the help away in three stages and opens the
-            support ledger. A control student who understands the skill is shown last.
+            and a formula card on screen. Then it takes the help away in three stages and stops on
+            the support ledger: assisted 100% versus unassisted 2/6. A control student is available
+            there as a separate button.
           </p>
         </section>
       )}
 
       {beat.kind === 'remove' && (
-        <section className="border border-ink bg-chip p-6">
-          <h2 className="font-serif text-3xl">Take the help away</h2>
+        <section className="border border-ink bg-chip p-4 sm:p-6">
+          <h2 className="font-serif text-2xl sm:text-3xl">Take the help away</h2>
           <p className="mt-3 max-w-2xl text-sm leading-6">
-            The assisted mark stays 100. The next six items keep the same skill, step count, and
-            difficulty, with different numbers. Only the supports change.
+            The assisted mark stays 100. The next six items are authored to match in skill and step
+            count, with different numbers. Only the supports change.
           </p>
         </section>
       )}
@@ -129,20 +149,19 @@ export function Replay() {
           itemNumber={items.findIndex((item) => item.id === currentItem.id) + 1}
           itemTotal={items.length}
           raw={currentAttempt.raw}
-          method={currentAttempt.method}
           highlightChoice={currentAttempt.raw}
           markedScore={currentItem.stage === 'assisted' ? '100' : undefined}
           readOnly
         />
       )}
 
-      {(beat.kind === 'ledger' || beat.kind === 'control') && (
+      {beat.kind === 'ledger' && (
         <Results
           result={result}
-          title={beat.kind === 'control' ? 'Replay contrast' : 'Replay ledger'}
+          title={showControl ? 'Replay contrast' : 'Replay ledger'}
           showControl={showControl}
           control={control}
-          onToggleControl={() => setControlOverride((value) => !(value ?? beat.kind === 'control'))}
+          onToggleControl={() => setShowControl((value) => !value)}
         />
       )}
     </div>

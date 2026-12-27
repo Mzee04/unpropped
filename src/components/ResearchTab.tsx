@@ -21,10 +21,15 @@ export function ResearchTab() {
           <li>Stage 3: two matched items, all supports off.</li>
         </ol>
         <p className="mt-3 text-sm leading-6">
-          The six unassisted items keep the same skill, step count, and difficulty, with different
-          numbers. The gap is assisted rate minus unassisted rate. Uncertainty is one Wilson 95%
-          interval over all six unassisted items. Stage drops are labeled observed drops because
-          removal order is fixed.
+          The six unassisted items are authored to match in skill and step count, with different
+          numbers. They have not been empirically piloted for equal difficulty. The gap is assisted
+          rate minus unassisted rate, reported as a protocol-level performance gap. Uncertainty is
+          shown as a Wilson 95% interval on the assisted baseline and on all six unassisted items.
+          Stage drops are labeled observed drops because removal order is fixed. Answers are read
+          as fractions, decimals (including .875 and 5.), unicode fractions such as ½, percents, and
+          amounts with a leading $. A decimal within 0.006 of the exact value counts as correct, so
+          two-decimal rounding such as 0.92 for 11/12 is accepted. An entry that cannot be read is
+          sent back for re-entry instead of being marked wrong.
         </p>
       </section>
 
@@ -33,8 +38,9 @@ export function ResearchTab() {
           <h3 className="font-serif text-xl">Sanchez, ACT Research Report, July 2026</h3>
           <p className="mt-2 text-sm leading-6">
             Edgar I. Sanchez, High School Grade Inflation and Academically Discrepant College
-            Readiness Indicators. HSGPA rose from 3.23 in 2014-15 to 3.43 in 2023-24. After multiple
-            imputation, HSGPA discrepancy reached about 28% by the 2023-24 cohort.
+            Readiness Indicators. HSGPA rose from 3.23 in 2014-15 to 3.43 in 2023-24, while the
+            average ACT Composite score fell from about 21.0 to 19.3 over the same period. After
+            multiple imputation, HSGPA discrepancy reached about 28% by the 2023-24 cohort.
           </p>
           <a
             className="mt-2 inline-block text-sm underline"
@@ -49,8 +55,9 @@ export function ResearchTab() {
           <h3 className="font-serif text-xl">Bastani et al., PNAS, 2025</h3>
           <p className="mt-2 text-sm leading-6">
             Generative AI without guardrails can harm learning: Evidence from high school
-            mathematics. Unrestricted GPT-4 raised practice grades by 48% while unassisted exam
-            scores dropped 17%, and students did not realize they had learned less.
+            mathematics. Unrestricted GPT-4 raised practice grades by 48%, while unassisted exam
+            scores were 17% lower than those of students who never had AI, and students did not
+            realize they had learned less. The guarded AI tutor largely avoided that harm.
           </p>
           <a
             className="mt-2 inline-block text-sm underline"
@@ -64,8 +71,9 @@ export function ResearchTab() {
         <article className="border border-rule bg-sheet p-5">
           <h3 className="font-serif text-xl">Related work</h3>
           <p className="mt-2 text-sm leading-6">
-            Charles Pandian, ai_cognitive_debt: journal research on AI cognitive debt, including
-            the performance-learning paradox after assistance is withdrawn.
+            Charles Pandian, ai_cognitive_debt: an independent open-source repository, partly
+            based on simulation, about AI cognitive debt and the performance-learning split after
+            assistance is withdrawn. It is not peer-reviewed journal research.
           </p>
           <a
             className="mt-2 inline-block text-sm underline"

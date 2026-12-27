@@ -84,6 +84,7 @@ export type SimulationResult = {
   summaries: ArchetypeSummary[]
   gapBins: GapBin[]
   understandsFalseGapRate: number
+  slipsFalseGapRate: number
 }
 
 const STAGE_COUNTS: Record<StageId, number> = {
@@ -164,7 +165,9 @@ export function runSimulation(seed = DEFAULT_SEED, studentCount = STUDENT_COUNT)
     }
   })
 
-  const edges = [-0.2, 0, 0.2, 0.4, 0.6, 0.8, 1.01]
+  // Starts at -1 so students whose unassisted score beats their assisted score
+  // (gap below -20 pp) are counted instead of silently dropped.
+  const edges = [-1, -0.2, 0, 0.2, 0.4, 0.6, 0.8, 1.01]
   const gapBins: GapBin[] = []
   for (let i = 0; i < edges.length - 1; i += 1) {
     const min = edges[i]
@@ -181,7 +184,10 @@ export function runSimulation(seed = DEFAULT_SEED, studentCount = STUDENT_COUNT)
       }
     }
     gapBins.push({
-      label: `${Math.round(min * 100)} to ${Math.round(Math.min(max, 1) * 100)}`,
+      label:
+        i === 0
+          ? `-100 to ${Math.round(max * 100)}`
+          : `${Math.round(min * 100)} to ${Math.round(Math.min(max, 1) * 100)}`,
       min,
       max,
       counts,
@@ -189,6 +195,7 @@ export function runSimulation(seed = DEFAULT_SEED, studentCount = STUDENT_COUNT)
   }
 
   const understands = summaries.find((summary) => summary.id === 'understands')
+  const slips = summaries.find((summary) => summary.id === 'slips')
 
   return {
     seed,
@@ -197,5 +204,6 @@ export function runSimulation(seed = DEFAULT_SEED, studentCount = STUDENT_COUNT)
     summaries,
     gapBins,
     understandsFalseGapRate: understands?.falseGapRate ?? 0,
+    slipsFalseGapRate: slips?.falseGapRate ?? 0,
   }
 }

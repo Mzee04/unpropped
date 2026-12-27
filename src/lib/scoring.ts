@@ -49,6 +49,7 @@ export function scoreAttempts(conceptId: ConceptId, attempts: Attempt[]): Sessio
     unassistedAccuracy,
     gap,
     wilson: wilsonInterval(unassistedCorrect, unassistedTotal),
+    assistedWilson: wilsonInterval(assisted.correct, assisted.total),
     stages,
     ledger,
     attempts,

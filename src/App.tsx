@@ -10,10 +10,17 @@ export default function App() {
   return (
     <div className="min-h-svh bg-paper text-ink">
       <Header tab={tab} onTab={setTab} />
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        {tab === 'workbench' && <Workbench />}
-        {tab === 'simulation' && <SimulationTab />}
-        {tab === 'research' && <ResearchTab />}
+      <main className="mx-auto max-w-6xl px-3 py-3 sm:px-6 sm:py-6">
+        {/* Tabs stay mounted and are hidden, so switching tabs never wipes a run in progress. */}
+        <div hidden={tab !== 'workbench'}>
+          <Workbench />
+        </div>
+        <div hidden={tab !== 'simulation'}>
+          <SimulationTab />
+        </div>
+        <div hidden={tab !== 'research'}>
+          <ResearchTab />
+        </div>
       </main>
     </div>
   )

@@ -1,22 +1,26 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CONCEPTS, itemsForConcept } from '../data/items'
+import { isReadableAnswer } from '../lib/parser'
 import { controlResult } from '../lib/replay'
 import { gradeAttempt, scoreAttempts } from '../lib/scoring'
 import type { Attempt, ConceptId } from '../types'
 import { ItemCard } from './ItemCard'
 import { Results } from './Results'
 
+const ADVANCE_DELAY_MS = 450
+
 export function LiveProtocol() {
   const [conceptId, setConceptId] = useState<ConceptId>('fractions')
   const [started, setStarted] = useState(false)
   const [index, setIndex] = useState(0)
   const [raw, setRaw] = useState('')
-  const [method, setMethod] = useState('')
   const [attempts, setAttempts] = useState<Attempt[]>([])
   const [showControl, setShowControl] = useState(false)
   const [justRecorded, setJustRecorded] = useState(false)
   const [formError, setFormError] = useState('')
+  const [formatError, setFormatError] = useState('')
   const submitLock = useRef(false)
+  const advanceTimer = useRef<number | null>(null)
 
   const items = useMemo(() => itemsForConcept(conceptId), [conceptId])
   const item = items[index]
@@ -24,41 +28,57 @@ export function LiveProtocol() {
   const result = finished ? scoreAttempts(conceptId, attempts) : null
   const control = useMemo(() => controlResult(conceptId), [conceptId])
 
+  function cancelAdvance() {
+    if (advanceTimer.current !== null) {
+      window.clearTimeout(advanceTimer.current)
+      advanceTimer.current = null
+    }
+  }
+
+  useEffect(() => cancelAdvance, [])
+
   function reset(nextConcept = conceptId) {
+    cancelAdvance()
     setConceptId(nextConcept)
     setStarted(false)
     setIndex(0)
     setRaw('')
-    setMethod('')
     setAttempts([])
     setShowControl(false)
     setJustRecorded(false)
     setFormError('')
+    setFormatError('')
     submitLock.current = false
   }
 
   function submit() {
     if (!item || submitLock.current || justRecorded) return
     if (!raw.trim()) {
-      setFormError('Enter an answer before recording.')
+      setFormError(item.stage === 'assisted' ? 'Choose an answer before recording.' : 'Enter an answer before recording.')
+      setFormatError('')
       return
     }
-    if (item.stage !== 'assisted' && !method) {
-      setFormError('Select the method you used. Scoring still uses the numeric answer only.')
+    if (!isReadableAnswer(item, raw)) {
+      setFormatError(
+        'That entry could not be read as a number or fraction, so it was not recorded. Please re-enter it, for example 3/4, 0.75, .75, ½, or 12.',
+      )
+      setFormError('')
       return
     }
     setFormError('')
+    setFormatError('')
     submitLock.current = true
-    const attempt = gradeAttempt(item.id, raw, method)
+    const attempt = gradeAttempt(item.id, raw, '')
     setAttempts((current) => [...current, attempt])
     setJustRecorded(true)
-    window.setTimeout(() => {
+    cancelAdvance()
+    advanceTimer.current = window.setTimeout(() => {
+      advanceTimer.current = null
       setJustRecorded(false)
       setRaw('')
-      setMethod('')
       setIndex((value) => value + 1)
       submitLock.current = false
-    }, 450)
+    }, ADVANCE_DELAY_MS)
   }
 
   if (!started) {
@@ -127,14 +147,21 @@ export function LiveProtocol() {
         itemNumber={index + 1}
         itemTotal={items.length}
         raw={raw}
-        method={method}
         recorded={justRecorded}
         submitDisabled={justRecorded}
-        onRaw={setRaw}
-        onMethod={setMethod}
+        formatError={formatError}
+        onRaw={(value) => {
+          setRaw(value)
+          if (formatError) setFormatError('')
+          if (formError) setFormError('')
+        }}
         onSubmit={submit}
       />
-      {formError && <p className="text-sm text-mark">{formError}</p>}
+      {formError && (
+        <p role="alert" className="text-sm text-mark">
+          {formError}
+        </p>
+      )}
     </div>
   )
 }

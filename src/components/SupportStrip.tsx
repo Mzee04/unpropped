@@ -15,13 +15,13 @@ function isOn(stage: StageId, support: (typeof SUPPORTS)[number]['id']): boolean
 
 export function SupportStrip({ stage }: { stage: StageId }) {
   return (
-    <ul className="grid gap-2 sm:grid-cols-3">
+    <ul className="grid grid-cols-3 gap-1.5 sm:gap-2">
       {SUPPORTS.map((support) => {
         const on = isOn(stage, support.id)
         return (
           <li
             key={support.id}
-            className={`border px-3 py-2 text-sm ${
+            className={`border px-2 py-1.5 text-xs sm:px-3 sm:py-2 sm:text-sm ${
               on ? 'border-ink bg-chip text-ink' : 'border-rule bg-paper text-muted line-through'
             }`}
           >
