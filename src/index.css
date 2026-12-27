@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", "Iowan Old Style", Palatino, serif;
+  --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-paper: #f3ecdf;
+  --color-sheet: #fbf7ef;
+  --color-ink: #1c1915;
+  --color-rule: #cfc3ad;
+  --color-muted: #6b6256;
+  --color-mark: #8c3a2f;
+  --color-good: #2c5a3c;
+  --color-band: #e7dcc8;
+  --color-chip: #efe4d0;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid #1c1915;
+  outline-offset: 2px;
+}
