@@ -5,8 +5,8 @@ import { gradeItem, isReadableAnswer, parseNumericAnswer } from './parser'
 describe('answer parser formats', () => {
   it('accepts decimals without a leading zero', () => {
     expect(gradeItem(itemById('fr-s1a'), '.875')).toBe(true) // 7/8
-    expect(gradeItem(itemById('fr-s1b'), '.5')).toBe(true) // 1/2
-    expect(gradeItem(itemById('fr-s2a'), '.50')).toBe(true)
+    expect(gradeItem(itemById('fr-s1b'), '.7')).toBe(true) // 7/10
+    expect(gradeItem(itemById('fr-s2a'), '.44')).toBe(true) // 4/9 = 0.444...
     expect(parseNumericAnswer('-.25', itemById('fr-s1b'))).toBe(-0.25)
   })
 
@@ -23,12 +23,13 @@ describe('answer parser formats', () => {
     expect(gradeItem(itemById('ln-s1b'), '6%')).toBe(true)
     expect(gradeItem(itemById('pc-s2b'), '138%')).toBe(true)
     // On fraction items a percent is still a percent.
-    expect(gradeItem(itemById('fr-s1b'), '50%')).toBe(true)
-    expect(gradeItem(itemById('fr-s1b'), '5%')).toBe(false)
+    expect(gradeItem(itemById('fr-s1b'), '70%')).toBe(true)
+    expect(gradeItem(itemById('fr-s1b'), '7%')).toBe(false)
   })
 
   it('accepts unicode fractions', () => {
-    expect(gradeItem(itemById('fr-s1b'), '½')).toBe(true)
+    expect(parseNumericAnswer('½', itemById('fr-s1b'))).toBeCloseTo(0.5, 12)
+    expect(gradeItem(itemById('fr-s1b'), '½')).toBe(false)
     expect(gradeItem(itemById('fr-s1a'), '⅞')).toBe(true)
     expect(gradeItem(itemById('fr-s2b'), '⅝')).toBe(true)
     expect(parseNumericAnswer('⅚', itemById('fr-s3b'))).toBeCloseTo(5 / 6, 12)
@@ -69,8 +70,8 @@ describe('answer parser formats', () => {
   it('scores the Claude review run of correct decimal answers 6/6', () => {
     const run: [string, string][] = [
       ['fr-s1a', '.875'],
-      ['fr-s1b', '.5'],
-      ['fr-s2a', '.5'],
+      ['fr-s1b', '.7'],
+      ['fr-s2a', '4/9'],
       ['fr-s2b', '.625'],
       ['fr-s3a', '0.92'],
       ['fr-s3b', '0.56'],

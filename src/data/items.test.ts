@@ -27,8 +27,8 @@ describe('authored item bank', () => {
     const expected = [
       ['fr-assisted', 2, 3, 1, 6, '5/6'],
       ['fr-s1a', 3, 4, 1, 8, '7/8'],
-      ['fr-s1b', 2, 5, 1, 10, '1/2'],
-      ['fr-s2a', 1, 3, 1, 6, '1/2'],
+      ['fr-s1b', 3, 5, 1, 10, '7/10'],
+      ['fr-s2a', 1, 3, 1, 9, '4/9'],
       ['fr-s2b', 3, 8, 1, 4, '5/8'],
       ['fr-s3a', 5, 6, 1, 12, '11/12'],
       ['fr-s3b', 2, 9, 1, 3, '5/9'],
@@ -106,14 +106,31 @@ describe('authored item bank', () => {
     }
   })
 
-  it('accepts 3/4, 0.75, and 75% as equivalent fraction forms', () => {
-    const half = ITEMS.find((item) => item.id === 'fr-s1b')
-    expect(half).toBeDefined()
-    if (!half) return
-    expect(gradeItem(half, '1/2')).toBe(true)
-    expect(gradeItem(half, '0.5')).toBe(true)
-    expect(gradeItem(half, '50%')).toBe(true)
-    expect(gradeItem(half, '2/4')).toBe(true)
-    expect(nearlyEqual(half.answer.value, 0.5)).toBe(true)
+  it('accepts 7/10, 0.7, and 70% as equivalent fraction forms', () => {
+    const item = ITEMS.find((entry) => entry.id === 'fr-s1b')
+    expect(item).toBeDefined()
+    if (!item) return
+    expect(gradeItem(item, '7/10')).toBe(true)
+    expect(gradeItem(item, '0.7')).toBe(true)
+    expect(gradeItem(item, '.7')).toBe(true)
+    expect(gradeItem(item, '70%')).toBe(true)
+    expect(gradeItem(item, '14/20')).toBe(true)
+    expect(gradeItem(item, '1/2')).toBe(false)
+    expect(nearlyEqual(item.answer.value, 0.7)).toBe(true)
+  })
+
+  it('gives every concept six distinct unassisted answers, so any constant guess scores at most 1/6', () => {
+    for (const concept of CONCEPTS) {
+      const unassisted = itemsForConcept(concept.id).filter((item) => item.stage !== 'assisted')
+      expect(unassisted).toHaveLength(6)
+      const values = unassisted.map((item) => item.answer.value)
+      expect(new Set(values.map((value) => value.toFixed(9))).size, concept.id).toBe(6)
+      // Typing each keyed answer (or a common constant) for all six items scores at most once.
+      const guesses = [...unassisted.map((item) => item.answer.display), '1/2', '0.5', '½', '6', '5']
+      for (const guess of guesses) {
+        const hits = unassisted.filter((item) => gradeItem(item, guess)).length
+        expect(hits, `${concept.id}: typing ${guess} every time`).toBeLessThanOrEqual(1)
+      }
+    }
   })
 })

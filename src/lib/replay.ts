@@ -7,7 +7,7 @@ export const REPLAY_CONCEPT: ConceptId = 'fractions'
 const DEMO_RAW: Record<string, string> = {
   'fr-assisted': '5/6',
   'fr-s1a': '7/8',
-  'fr-s1b': '1/2',
+  'fr-s1b': '7/10',
   'fr-s2a': '2/9',
   'fr-s2b': '4/12',
   'fr-s3a': '6/18',

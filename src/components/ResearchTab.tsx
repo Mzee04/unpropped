@@ -39,7 +39,7 @@ export function ResearchTab() {
           <p className="mt-2 text-sm leading-6">
             Edgar I. Sanchez, High School Grade Inflation and Academically Discrepant College
             Readiness Indicators. HSGPA rose from 3.23 in 2014-15 to 3.43 in 2023-24, while the
-            average ACT Composite score fell from about 21.0 to 19.3 over the same period. After
+            average ACT Composite score fell from about 21.0 to 19.5 over the same period. After
             multiple imputation, HSGPA discrepancy reached about 28% by the 2023-24 cohort.
           </p>
           <a

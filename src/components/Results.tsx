@@ -37,7 +37,7 @@ export function Results({
               showControl ? 'border-ink bg-ink text-sheet' : 'border-rule bg-sheet'
             }`}
           >
-            {showControl ? 'Back to this run' : 'Show control student'}
+            {showControl ? 'Back to this run' : 'Control Student (scoring sanity check)'}
           </button>
           {onReset && (
             <button type="button" onClick={onReset} className="border border-rule bg-sheet px-3 py-1.5 text-sm">
@@ -171,9 +171,10 @@ export function Results({
 
       {showControl && (
         <p className="border border-good/40 bg-sheet px-4 py-3 text-sm">
-          Control Student (Understands): shows that an unpropped learner who understands scores 6/6
-          with a 0 pp gap on the same protocol. Its answers are authored as correct, so this is a
-          check of the scoring and ledger, not evidence from a real learner.
+          Control Student (scoring sanity check): every answer here is authored as correct, so the
+          ledger should read 100% assisted, 6/6 unassisted, and a 0 pp gap. It verifies that the
+          scoring and ledger produce no gap when the answers stay correct; it is not a real learner
+          group.
         </p>
       )}
     </section>

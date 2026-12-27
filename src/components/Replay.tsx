@@ -5,7 +5,7 @@ import { ItemCard } from './ItemCard'
 import { Results } from './Results'
 
 type ReplayProps = {
-  /** Incremented by "Fire it for me" so every click restarts the replay from beat 0. */
+  /** Incremented by "Fire it for me" so every click restarts the replay from beat 0 and plays. */
   restartToken?: number
 }
 
@@ -15,7 +15,7 @@ export function Replay({ restartToken = 0 }: ReplayProps) {
   const result = useMemo(() => demoResult(), [])
   const control = useMemo(() => controlResult(REPLAY_CONCEPT), [])
   const [beatIndex, setBeatIndex] = useState(0)
-  // Starts paused on the opening screen; the visitor presses Play.
+  // First load shows the opening screen; clicking "Fire it for me" starts playback.
   const [playing, setPlaying] = useState(false)
   const [showControl, setShowControl] = useState(false)
   const [seenToken, setSeenToken] = useState(restartToken)
@@ -23,7 +23,7 @@ export function Replay({ restartToken = 0 }: ReplayProps) {
   if (restartToken !== seenToken) {
     setSeenToken(restartToken)
     setBeatIndex(0)
-    setPlaying(false)
+    setPlaying(true)
     setShowControl(false)
   }
 
@@ -40,7 +40,7 @@ export function Replay({ restartToken = 0 }: ReplayProps) {
 
   function restart() {
     setBeatIndex(0)
-    setPlaying(false)
+    setPlaying(true)
     setShowControl(false)
   }
 
